@@ -1,0 +1,23 @@
+services:
+  caddy:
+    image: caddy:2.11.9
+    restart: unless-stopped
+    depends_on:
+      - forgejo
+      - woodpecker-server
+      - git-pages
+    environment:
+      FORGEJO_DOMAIN: ${FORGEJO_DOMAIN}
+      WOODPECKER_DOMAIN: ${WOODPECKER_DOMAIN}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./conf:/etc/caddy:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  caddy-data:
+  caddy-config:

@@ -6,6 +6,7 @@ include:
   - forgejo-runner/compose.yaml
   - woodpecker/compose.yaml
   - git-pages/compose.yaml
+  - caddy/compose.yaml
 
 networks:
   default:

@@ -1,5 +1,6 @@
 [server]
 pages = "tcp/0.0.0.0:80"
+caddy = "tcp/0.0.0.0:3001"
 
 [storage]
 type = "fs"
