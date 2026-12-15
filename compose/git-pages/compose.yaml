@@ -2,6 +2,9 @@ services:
   git-pages:
     image: codeberg.org/git-pages/git-pages:0.9.1
     restart: unless-stopped
+    environment:
+      PAGES_LIMITS_ALLOWED_REPOSITORY_URL_PREFIXES: https://${FORGEJO_DOMAIN}/
+      PAGES_WILDCARD: '[{"Domain": "${PAGES_DOMAIN}", "CloneURL": "https://${FORGEJO_DOMAIN}/<user>/<project>.git", "IndexRepo": "<user>.${PAGES_DOMAIN}", "IndexRepoBranch": "main", "Authorization": "forgejo"}]'
     volumes:
       - ./config.toml:/app/config.toml:ro
       - git-pages-data:/app/data

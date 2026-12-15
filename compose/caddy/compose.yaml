@@ -10,9 +10,9 @@ services:
       FORGEJO_DOMAIN: ${FORGEJO_DOMAIN}
       WOODPECKER_DOMAIN: ${WOODPECKER_DOMAIN}
     ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
+      - "${CADDY_HTTP_PORT}:80"
+      - "${CADDY_HTTPS_PORT}:443"
+      - "${CADDY_HTTPS_PORT}:443/udp"
     volumes:
       - ./conf:/etc/caddy:ro
       - caddy-data:/data
