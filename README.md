@@ -40,8 +40,6 @@ Copy the Client ID and Client Secret into `WOODPECKER_FORGEJO_CLIENT` and
 Users can add their own repo and org level runners, so this one is only the
 shared instance level runner.
 
-Copy `forgejo-runner/config.yaml.template` to `forgejo-runner/config.yaml`.
-
 Generate a secret and register the runner:
 
 ```
@@ -58,11 +56,12 @@ printf %s "${S:0:16}" | xxd -p | \
     sed 's/\(.\{8\}\)\(.\{4\}\)\(.\{4\}\)\(.\{4\}\)\(.\{12\}\)/\1-\2-\3-\4-\5/'
 ```
 
-Put that UUID in `uuid` and the full secret in `token`, then run
-`docker compose up -d` again.
+Put that UUID in `FORGEJO_RUNNER_UUID` and the full secret in
+`FORGEJO_RUNNER_TOKEN`, then run `docker compose up -d` again.
 
-The labels in `config.yaml` decide which image a job runs in. Every image has to
-be available for arm64 or the job will not start on the Pi.
+The labels in the runner config in `forgejo-runner/compose.yaml` decide which
+image a job runs in. Every image has to be available for arm64 or the job will
+not start on the Pi.
 
 > NOTE: The runner image runs as uid 1000 and may not be allowed to use the
 > host docker socket. If it logs a permission error, add `group_add` with the

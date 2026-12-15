@@ -2,14 +2,11 @@ services:
   forgejo-runner:
     image: code.forgejo.org/forgejo/runner:13
     restart: unless-stopped
-    command: ["/bin/forgejo-runner", "daemon", "--config", "/data/runner-config.yaml"]
+    command: ["/bin/forgejo-runner", "daemon", "--config", "/runner-config.yaml"]
+    configs:
+      - source: forgejo-runner-config
+        target: /runner-config.yaml
     volumes:
-      - type: bind
-        source: ./config.yaml
-        target: /data/runner-config.yaml
-        read_only: true
-        bind:
-          create_host_path: false
       - forgejo-runner-data:/data
       - forgejo-runner-cache:/cache
     environment:
@@ -30,3 +27,21 @@ services:
 volumes:
   forgejo-runner-data:
   forgejo-runner-cache:
+
+configs:
+  forgejo-runner-config:
+    content: |
+      log:
+        level: info
+      runner:
+        file: .runner
+        capacity: 1
+        timeout: 1h
+        labels:
+          - docker:docker://node:22-bookworm
+      server:
+        connections:
+          forgejo:
+            url: https://${FORGEJO_DOMAIN}/
+            uuid: ${FORGEJO_RUNNER_UUID}
+            token: ${FORGEJO_RUNNER_TOKEN}
