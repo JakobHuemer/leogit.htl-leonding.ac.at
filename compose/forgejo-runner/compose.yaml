@@ -4,7 +4,12 @@ services:
     restart: unless-stopped
     command: ["/bin/forgejo-runner", "daemon", "--config", "/data/runner-config.yaml"]
     volumes:
-      - ./config.yaml:/data/runner-config.yaml:ro
+      - type: bind
+        source: ./config.yaml
+        target: /data/runner-config.yaml
+        read_only: true
+        bind:
+          create_host_path: false
       - forgejo-runner-data:/data
       - forgejo-runner-cache:/cache
     environment:
