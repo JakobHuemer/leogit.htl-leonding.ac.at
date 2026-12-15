@@ -68,9 +68,8 @@ run `docker compose up -d` there.
 For another runner, copy the folder and register it with its own name and
 secret.
 
-The labels in the runner config in `compose.yaml` decide which image a job runs
-in. Every image has to be available for arm64 or the job will not start on the
-Pi.
+The labels in `FORGEJO_RUNNER_LABELS` decide which image a job runs in. Every
+image has to be available for arm64 or the job will not start on the Pi.
 
 > NOTE: The runner image runs as uid 1000 and may not be allowed to use the
 > host docker socket. If it logs a permission error, add `group_add` with the

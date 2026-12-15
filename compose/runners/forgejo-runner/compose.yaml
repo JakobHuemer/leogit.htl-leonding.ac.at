@@ -33,8 +33,7 @@ configs:
         file: .runner
         capacity: 1
         timeout: 1h
-        labels:
-          - docker:docker://node:22-bookworm
+        labels: ${FORGEJO_RUNNER_LABELS}
       server:
         connections:
           forgejo:
