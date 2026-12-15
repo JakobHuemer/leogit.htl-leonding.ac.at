@@ -1,3 +1,2 @@
 *.env
 !*.env.template
-compose/forgejo-runner/config.yaml

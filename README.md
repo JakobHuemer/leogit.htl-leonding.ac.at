@@ -2,15 +2,20 @@
 
 ## Docker Compose
 
-All files for the setup can be found in the compose/ folder.
+The servers (Forgejo, Woodpecker, git-pages, Caddy) are one compose project in
+`compose/`. Every runner is its own compose project in `compose/runners/`, so it
+can run on any host that reaches the server domains.
 
-Copy `.env.template` to `.env` and fill in the secrets. How the secret can be
-generated is in the comment above each secret.
+### Servers
+
+In `compose/`, copy `.env.template` to `.env` and fill in the secrets. How the
+secret can be generated is in the comment above each secret.
 
 Caddy terminates TLS on ports 80 and 443 and gets the certificates from Let's
-Encrypt. Point the DNS records for `FORGEJO_DOMAIN`, `WOODPECKER_DOMAIN` and
-`*.pages.<domain>` at the host. Pages certificates are issued per host on the
-first request, and only for hosts git-pages has a site for.
+Encrypt. Point the DNS records for `FORGEJO_DOMAIN`, `WOODPECKER_DOMAIN`,
+`WOODPECKER_GRPC_DOMAIN` and `*.pages.<domain>` at the host. Pages certificates
+are issued per host on the first request, and only for hosts git-pages has a
+site for.
 
 Then run:
 
@@ -25,7 +30,7 @@ docker compose exec -u git forgejo forgejo admin user create \
     --admin --username <yourname> --email <yourmail> --password '<a secure password>'
 ```
 
-### Woodpecker
+### Woodpecker server
 
 Add an OAuth2 App to Forgejo and name it Woodpecker.
 Add this redirect URL to the OAuth2 app:
@@ -35,12 +40,12 @@ Add this redirect URL to the OAuth2 app:
 Copy the Client ID and Client Secret into `WOODPECKER_FORGEJO_CLIENT` and
 `WOODPECKER_FORGEJO_SECRET`, then run `docker compose up -d` again.
 
-### Forgejo Actions Runner
+### Forgejo Actions runner
 
 Users can add their own repo and org level runners, so this one is only the
 shared instance level runner.
 
-Generate a secret and register the runner:
+Generate a secret and register the runner, in `compose/`:
 
 ```
 S=$(openssl rand -hex 20)
@@ -56,16 +61,27 @@ printf %s "${S:0:16}" | xxd -p | \
     sed 's/\(.\{8\}\)\(.\{4\}\)\(.\{4\}\)\(.\{4\}\)\(.\{12\}\)/\1-\2-\3-\4-\5/'
 ```
 
-Put that UUID in `FORGEJO_RUNNER_UUID` and the full secret in
-`FORGEJO_RUNNER_TOKEN`, then run `docker compose up -d` again.
+In `compose/runners/forgejo-runner/`, copy `.env.template` to `.env`, put that
+UUID in `FORGEJO_RUNNER_UUID` and the full secret in `FORGEJO_RUNNER_TOKEN`, then
+run `docker compose up -d` there.
 
-The labels in the runner config in `forgejo-runner/compose.yaml` decide which
-image a job runs in. Every image has to be available for arm64 or the job will
-not start on the Pi.
+For another runner, copy the folder and register it with its own name and
+secret.
+
+The labels in the runner config in `compose.yaml` decide which image a job runs
+in. Every image has to be available for arm64 or the job will not start on the
+Pi.
 
 > NOTE: The runner image runs as uid 1000 and may not be allowed to use the
 > host docker socket. If it logs a permission error, add `group_add` with the
 > gid from `getent group docker` to the service.
+
+### Woodpecker agent
+
+In `compose/runners/woodpecker-agent/`, copy `.env.template` to `.env`, set
+`WOODPECKER_GRPC_DOMAIN` and use the same `WOODPECKER_AGENT_SECRET` as the
+server, then run `docker compose up -d` there. The agent connects over TLS on
+port 443 through Caddy.
 
 ### YouTrack
 

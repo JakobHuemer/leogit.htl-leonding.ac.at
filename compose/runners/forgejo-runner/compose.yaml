@@ -12,17 +12,13 @@ services:
     environment:
       DOCKER_HOST: tcp://docker-in-docker:2375
     depends_on:
-      docker-in-docker:
-        condition: service_started
-      forgejo:
-        condition: service_started
+      - docker-in-docker
 
   docker-in-docker:
     image: docker:dind
-    container_name: 'docker_dind'
-    privileged: 'true'
-    command: ['dockerd', '-H', 'tcp://0.0.0.0:2375', '--tls=false']
-    restart: 'unless-stopped'
+    privileged: true
+    command: ["dockerd", "-H", "tcp://0.0.0.0:2375", "--tls=false"]
+    restart: unless-stopped
 
 volumes:
   forgejo-runner-data:

@@ -13,6 +13,11 @@
 	reverse_proxy woodpecker-server:8000
 }
 
+# gRPC for the woodpecker agents
+{$WOODPECKER_GRPC_DOMAIN} {
+	reverse_proxy h2c://woodpecker-server:9000
+}
+
 # every other host goes to git-pages, certificates are issued per host
 https:// {
 	tls {
