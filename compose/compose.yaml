@@ -12,3 +12,6 @@ networks:
     name: forgejo-htl
     driver_opts:
       com.docker.network.bridge.name: br-forgejo
+    ipam:
+      config:
+        - subnet: ${NETWORK_SUBNET}
