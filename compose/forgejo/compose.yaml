@@ -1,6 +1,9 @@
 services:
   forgejo:
-    image: codeberg.org/forgejo/forgejo:15
+    build:
+      context: .
+      args:
+        FORGE_VERSION: "15"
     restart: unless-stopped
     depends_on:
       postgres:
@@ -33,11 +36,19 @@ services:
       FORGEJO__security__REVERSE_PROXY_TRUSTED_PROXIES: 127.0.0.0/8,::1/128,${NETWORK_SUBNET}
       FORGEJO__log__MODE: console,file
       FORGEJO__log__ROOT_PATH: /data/gitea/log
+      FORGEJO__markup_0X2E_asciidoc__ENABLED: true
+      FORGEJO__markup_0X2E_asciidoc__NEED_POSTPROCESS: true
+      FORGEJO__markup_0X2E_asciidoc__FILE_EXTENSIONS: .adoc,.asciidoc
+      FORGEJO__markup_0X2E_asciidoc__RENDER_COMMAND: "asciidoctor --embedded --safe-mode=secure --out-file=- -"
+      FORGEJO__markup_0X2E_asciidoc__IS_INPUT_FILE: false
+      FORGEJO__markup_0X2E_asciidoc__RENDER_CONTENT_MODE: sanitized
     ports:
       - "${FORGEJO_SSH_PORT}:22"
     volumes:
       - forgejo-data:/data
       - ${FORGEJO_LOG_PATH:-forgejo-logs}:/data/gitea/log
+      - ./custom/public/assets:/data/gitea/public/assets:ro
+      - ./custom/templates/custom:/data/gitea/templates/custom:ro
 
 volumes:
   forgejo-data:
