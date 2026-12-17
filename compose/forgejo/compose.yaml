@@ -29,6 +29,7 @@ services:
       FORGEJO__server__SSH_LISTEN_PORT: 22
       FORGEJO__service__DISABLE_REGISTRATION: false
       FORGEJO__service__ALLOW_ONLY_EXTERNAL_REGISTRATION: true
+      FORGEJO__service_0X2E_explore__REQUIRE_SIGNIN_VIEW: true
       FORGEJO__oauth2_cleint__USERNAME: nickname
       FORGEJO__oauth2_client__ACCOUNT_LINKING: login
       FORGEJO__actions__ENABLED: true
